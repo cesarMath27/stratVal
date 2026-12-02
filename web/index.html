@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nasxDF Utility Lab</title>
+  <link rel="stylesheet" href="/web/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">DF</div>nasxDF <small data-i18n="index.tagline">Utility Lab · crucial abilities</small></div>
+    <div class="spacer"></div>
+    <span class="pill" id="geminiPill" data-i18n-title="index.geminiTitle" title="AI coach status"><span class="dot"></span>Gemini <span class="model"></span></span>
+    <a class="icon-btn" href="/web/board.html" target="nasx-board" data-i18n="index.board">Tactics board</a>
+    <button class="icon-btn" id="languageBtn" type="button">ES</button>
+    <button class="icon-btn" id="themeBtn" data-i18n-aria-label="index.theme" aria-label="Theme" data-i18n="index.theme">Theme</button>
+  </header>
+
+  <aside class="sidebar" data-i18n-aria-label="index.matches" aria-label="Matches">
+    <input id="search" type="search" data-i18n-placeholder="index.searchPlaceholder" placeholder="Search opponent, event, or map…" data-i18n-aria-label="index.searchLabel" aria-label="Search matches">
+    <div id="seriesList"></div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="empty" id="emptyState"><div><h2 data-i18n="index.emptyTitle">Select a match</h2><p data-i18n="index.emptyBody">Choose a series on the left to see which abilities were crucial in each round.</p></div></div>
+    <div id="view" hidden>
+      <div class="match-head">
+        <div><h1 id="matchTitle"></h1><div class="sub" id="matchSub"></div></div>
+        <div class="focus-switch" id="focusSwitch" role="group" data-i18n-aria-label="index.focus" aria-label="Team being analyzed"></div>
+      </div>
+      <div class="map-tabs" id="mapTabs" role="tablist" data-i18n-aria-label="index.matchesTabs" aria-label="Matches"></div>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid-2 coach-top">
+        <section class="card">
+          <div class="card-h"><div><h2 data-i18n="index.coachTitle">AI Coach · Gemini</h2><p id="coachScope" data-i18n="index.coachScope">Analyze the selected scope (full map or round) for a player focus heatmap and decision improvements.</p></div>
+            <div class="tools"><button class="btn-primary" id="coachBtn" data-i18n="index.coachButton">Analyze with Gemini</button></div></div>
+          <div class="coach-out" id="coachOut"><p class="muted" data-i18n="index.coachEvidence">The coach uses impact scores, costs, and the rule engine as evidence.</p></div>
+        </section>
+        <section class="card">
+          <div class="card-h"><div><h2 data-i18n="index.engineTitle">Decision engine</h2><p data-i18n="index.engineBody">Rules based on the data: utility without contact, unsupported entries, retakes without utility, unused utility on death, and purchase efficiency.</p></div></div>
+          <div id="recos"></div>
+        </section>
+      </div>
+
+      <section class="card rounds-card">
+        <div class="card-h"><div><h2 data-i18n="index.roundTitle">Round by round</h2><p data-i18n="index.roundBody">Choose a round to isolate it; the yellow number counts the team’s crucial abilities in that round.</p></div></div>
+        <div class="round-strip" id="roundStrip" role="tablist" data-i18n-aria-label="index.rounds" aria-label="Rounds"></div>
+        <div class="legend"><span><i style="background:var(--good)"></i><span data-i18n="index.won">Round won</span></span><span><i style="background:var(--neg)"></i><span data-i18n="index.lost">Round lost</span></span><span data-i18n="index.sideLegend">ATK / DEF = team side</span></div>
+      </section>
+
+      <section class="card" id="replayCard">
+        <div class="card-h">
+          <div><h2><span data-i18n="index.replayTitle">Replay · round</span> <span id="rpRound"></span></h2><p id="rpSub"></p></div>
+          <div class="tools">
+            <button class="icon-btn" id="rpPrev" data-i18n="index.prevRound">◀ Previous round</button><button class="icon-btn" id="rpNext" data-i18n="index.nextRound">Next round ▶</button>
+            <button class="icon-btn" id="rpBoard" data-i18n-title="index.momentTitle" title="Take positions at this second to the board" data-i18n="index.momentButton">This moment → board</button>
+            <button class="btn-primary" id="rpBoardRound" data-i18n-title="index.fullRoundTitle" title="Each fight, the plant, and the exit as animatable phases, with Gemini analysis" data-i18n="index.fullRoundButton">Full round → board</button>
+          </div>
+        </div>
+        <div class="replay">
+          <div class="map-wrap"><canvas id="rpCanvas" width="900" height="900" role="img" data-i18n-aria-label="index.replayCanvas" aria-label="Animated round replay"></canvas>
+            <div class="rp-clock" id="rpClock"></div><div class="rp-feed" id="rpFeed" aria-live="polite"></div></div>
+          <aside class="rp-roster" id="rpRoster" data-i18n-aria-label="index.roster" aria-label="Players (click to follow)"></aside>
+        </div>
+        <div class="rp-controls">
+          <button class="btn-primary" id="rpPlay" aria-pressed="false" data-i18n="index.play">▶ Play</button>
+          <div class="rp-track"><input type="range" id="rpSeek" data-i18n-aria-label="index.roundTime" aria-label="Round time"><div class="rp-ticks" id="rpTicks"></div></div>
+          <span class="num rp-time" id="rpTime"></span>
+          <div class="seg" id="rpSpeed" data-i18n-aria-label="index.speed" aria-label="Speed"><button data-v="0.5">0.5×</button><button data-v="1" class="active">1×</button><button data-v="2">2×</button><button data-v="4">4×</button></div>
+        </div>
+        <div class="layers" id="rpOpts" style="margin-top:10px">
+          <label><input type="checkbox" value="cones" checked> <span data-i18n="index.cones">Vision cones</span></label>
+          <label><input type="checkbox" value="trails" checked> <span data-i18n="index.trails">Trail (3 s)</span></label>
+          <label><input type="checkbox" value="names" checked> <span data-i18n="index.names">Names</span></label>
+          <span class="muted" data-i18n-html="index.replayLegend">Timeline: <b style="color:#fab219">|</b> crucial · <b style="color:#3987e5">|</b> support · <b style="color:#199e70">●</b> team kill · <b style="color:#e66767">●</b> death · <b style="color:#fab219">◆</b> spike. Space = play, ←/→ = 2 s. Click a player to follow their vision.</span>
+        </div>
+        <p class="muted" style="font-size:12px;margin:8px 0 0" data-i18n="index.replayNote">The feed reports each player’s position only when they do something (shoot, use an ability, or get a kill), every few seconds. Movement between samples is estimated along map corridors (areas where a player has appeared); vision stops where no player has been seen (approximate walls).</p>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-h">
+            <div><h2 data-i18n="index.mapTitle">Tactical heatmap</h2><p id="mapCaption" data-i18n="index.mapCaption">Where utility was cast that generated impact. Intensity weights each cast by its impact score.</p></div>
+            <div class="tools">
+              <div class="seg" id="sideMode" data-i18n-aria-label="index.side" aria-label="Side"><button data-v="all" class="active" data-i18n="index.bothSides">Both sides</button><button data-v="attacker" data-i18n="index.attack">Attack</button><button data-v="defender" data-i18n="index.defense">Defense</button></div>
+            </div>
+          </div>
+          <div class="layers" id="layers" data-i18n-aria-label="index.mapLayers" aria-label="Map layers">
+            <span class="muted" data-i18n="index.show">Show:</span>
+            <label><input type="checkbox" value="heat" checked> <span data-i18n="index.impactZones">Impact zones</span></label>
+            <label><input type="checkbox" value="callouts" checked> <span data-i18n="index.zoneNames">Zone names</span></label>
+            <label><input type="checkbox" value="spike" checked> <span data-i18n="index.spike">Spike</span></label>
+            <label><input type="checkbox" value="kills"> <span data-i18n="index.enemyDeaths">Enemy death locations</span></label>
+            <label><input type="checkbox" value="deaths"> <span data-i18n="index.teamDeaths">My team’s death locations</span></label>
+          </div>
+          <div class="map-wrap"><canvas id="mapCanvas" width="900" height="900" role="img" data-i18n-aria-label="index.mapCanvas" aria-label="Tactical map with ability casts"></canvas></div>
+          <div class="map-legend" data-i18n-aria-label="index.mapLegend" aria-label="Legend">
+            <div><span class="lg-ring" style="border-color:var(--warning)"></span><span><b data-i18n="index.agentPortrait">Agent portrait</b><span data-i18n-html="index.portraitLegend">: ability cast from this location. <b style="color:var(--warning)">Yellow</b> = crucial, <b style="color:var(--series-1)">blue</b> = support (helped), gray = neutral, <b style="color:var(--neg)">red</b> = cost lives.</span></span></div>
+            <div><span class="lg-num">3</span><span data-i18n="index.numberLegend">Number = position in the list on the right. Hover either one to highlight it.</span></div>
+            <div><span class="lg-line"></span><span data-i18n="index.aimLegend">Player’s aim direction when casting.</span></div>
+            <div><span class="ramp" id="ramp"></span><span data-i18n="index.heatLegend">Areas where utility generated the most impact (brighter = more impact).</span></div>
+            <div><span class="lg-site">A</span><span data-i18n="index.siteLegend">Plant sites. Small text shows the zone name (A Long, Mid Doors…).</span></div>
+            <div><span class="lg-diamond"></span><span data-i18n-html="index.spikeLegend">Planted spike (on the full map: one per site, ×N = number of plants there). Enable the dots above to show <span style="color:#199e70">●</span> enemy deaths and <span style="color:#e66767">●</span> your team’s deaths.</span></div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-h"><div><h2 id="castTitle" data-i18n="index.castTitle">Key abilities</h2><p id="castCaption" data-i18n="index.castCaption">Why each ability was decisive or helped.</p></div>
+            <div class="tools"><div class="seg" id="listMode"><button data-v="key" class="active" data-i18n="index.listKey">Key</button><button data-v="crucial" data-i18n="index.listCrucial">Crucial</button><button data-v="all" data-i18n="index.listAll">All</button><button data-v="worst" data-i18n="index.listWorst">No impact</button></div></div></div>
+          <div class="cast-list" id="castList"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-h"><div><h2 data-i18n="index.matrixTitle">Impact matrix: ability × round</h2><p data-i18n="index.matrixBody">Each cell sums that ability’s impact in the round. Blue = contributed, red = cost (team deaths in its zone), ★ = crucial, • = support. Click a cell to open the round.</p></div></div>
+        <div class="matrix-wrap" id="matrix"></div>
+        <div class="scale"><span data-i18n="index.negative">Negative</span><span class="ramp" id="divRamp"></span><span data-i18n="index.positive">Positive</span></div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-h"><div><h2 data-i18n="index.costTitle">Cost vs. impact by ability</h2><p id="costCaption" data-i18n="index.costCaption">Credits spent in this match and how much each ability returns. Impact/100 = impact points per 100 credits (purchased abilities only).</p></div></div>
+          <div style="overflow-x:auto"><table class="data" id="costTable"></table></div>
+        </section>
+        <section class="card">
+          <div class="card-h"><div><h2 data-i18n="index.spendTitle">Utility spend per round</h2><p data-i18n="index.spendBody">Credits invested in abilities by the analyzed team. Below each bar: W = won, L = lost.</p></div></div>
+          <div class="bars" id="spendBars" role="img" data-i18n-aria-label="index.spendAria" aria-label="Utility credits per round"></div>
+          <div class="bars-x" id="spendX"></div>
+          <div class="card-h" style="margin-top:18px"><div><h2 data-i18n="index.topTitle">Top impact by round</h2><p data-i18n="index.topBody">The team’s highest-impact ability in each round of this map.</p></div></div>
+          <div id="topPerRound" style="max-height:260px;overflow-y:auto"></div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+<script src="/web/i18n.js"></script>
+<script src="/web/windows.js"></script>
+<script src="/web/model.js"></script>
+<script src="/web/mapgeo.js"></script>
+<script src="/web/app.js"></script>
+<script src="/web/replay.js"></script>
+</body>
+</html>

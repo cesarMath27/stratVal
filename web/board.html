@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="board.title">Tactics board · nasxDF</title>
+  <link rel="stylesheet" href="/web/styles.css">
+  <link rel="stylesheet" href="/web/board.css">
+</head>
+<body>
+<div class="board-app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">DF</div>nasxDF <small data-i18n="board.name">Tactics board</small></div>
+    <select id="bMap" data-i18n-aria-label="board.map" aria-label="Map"></select>
+    <input id="bName" data-i18n-aria-label="board.strategyName" aria-label="Strategy name" data-i18n-placeholder="board.strategyName" placeholder="Strategy name">
+    <div class="spacer"></div>
+    <select id="bPlans" data-i18n-aria-label="board.savedStrategies" aria-label="Saved strategies"><option value="" data-i18n="board.savedStrategies">Saved strategies…</option></select>
+    <button class="icon-btn" id="bNew" data-i18n="board.new">New</button>
+    <button class="icon-btn" id="bSave" data-i18n="board.save">Save</button>
+    <button class="icon-btn" id="bDelete" data-i18n="board.deleteSaved">Delete saved</button>
+    <button class="icon-btn" id="bExport" data-i18n-title="board.exportTitle" title="Download the strategy (phases + analysis) to share with your team" data-i18n="board.exportJson">Export JSON</button>
+    <button class="icon-btn" id="bImport" data-i18n-title="board.importTitle" title="Open a .json file shared by another team member" data-i18n="board.importJson">Import JSON</button>
+    <input type="file" id="bFile" accept=".json,application/json" hidden>
+    <button class="icon-btn" id="bPng" data-i18n="board.exportPng">Export PNG</button>
+    <button class="icon-btn" id="languageBtn" type="button">ES</button>
+    <a class="icon-btn" href="/" target="nasx-main" data-i18n="board.analysis">← Analysis</a>
+  </header>
+
+  <aside class="b-tools" data-i18n-aria-label="board.tools" aria-label="Tools">
+    <div class="b-group">
+      <div class="side-label" data-i18n="board.tool">Tool</div>
+      <div class="b-toolgrid" id="bTool">
+        <button data-v="move" class="active" data-i18n-title="board.moveTitle" title="Move / select (V)" data-i18n="board.move">✥ Move</button>
+        <button data-v="agent" data-i18n-title="board.agentTitle" title="Place agent (A)" data-i18n="board.agent">● Agent</button>
+        <button data-v="ability" data-i18n-title="board.abilityTitle" title="Ability: click = area, drag = wall/line (H)" data-i18n="board.ability">✦ Ability</button>
+        <button data-v="arrow" data-i18n-title="board.arrowTitle" title="Route arrow (F)" data-i18n="board.arrow">➜ Arrow</button>
+        <button data-v="pen" data-i18n-title="board.penTitle" title="Freehand drawing (D)" data-i18n="board.pen">✎ Pen</button>
+        <button data-v="text" data-i18n-title="board.textTitle" title="Text (T)" data-i18n="board.text">T Text</button>
+        <button data-v="erase" data-i18n-title="board.eraseTitle" title="Erase on click (E)" data-i18n="board.erase">⌫ Erase</button>
+      </div>
+    </div>
+    <div class="b-group">
+      <div class="side-label" data-i18n="board.team">Team</div>
+      <div class="seg" id="bTeam"><button data-v="A" class="active" data-i18n="board.teamA">Team A</button><button data-v="B" data-i18n="board.teamB">Team B</button></div>
+    </div>
+    <div class="b-group">
+      <div class="side-label"><span data-i18n="board.agentHeading">Agent</span> <span class="muted" id="bAgentName"></span></div>
+      <div class="b-agents" id="bAgents"></div>
+    </div>
+    <div class="b-group">
+      <div class="side-label" data-i18n="board.abilities">Agent abilities</div>
+      <div class="b-abilities" id="bAbilities"></div>
+    </div>
+    <div class="b-group">
+      <label class="b-check"><input type="checkbox" id="bCones" checked> <span data-i18n="board.cones">Vision cones (clipped by walls)</span></label>
+      <label class="b-check"><input type="checkbox" id="bLabels" checked> <span data-i18n="board.labels">Names (players and abilities)</span></label>
+      <div class="side-label" style="margin-top:12px" data-i18n="board.abilityColors">Ability colors</div>
+      <div class="b-legend" id="bLegend"></div>
+      <p class="muted b-help" data-i18n-html="board.help">Ability: <b>click</b> to place at real size; <b>drag</b> to aim walls, flashes, and cones. Selected: use the <b>wheel</b> to rotate it (or change an area’s radius). Agent: use the wheel or <b>Shift</b>+drag to rotate its view. Selecting an item opens a toolbar to <b>move, edit its text, rotate, duplicate, or delete it</b>; double-click text to edit it and use the arrow keys for precise movement. <b>C</b> toggles its cone, <b>Delete</b> removes the selection, <b>Ctrl+Z</b> undoes.</p>
+    </div>
+  </aside>
+
+  <main class="b-main">
+    <div class="b-canvas-wrap map-wrap">
+      <canvas id="bCanvas" width="900" height="900" role="img" data-i18n-aria-label="board.canvas" aria-label="Tactics board on the minimap"></canvas>
+      <div class="b-selbar" id="bSelbar" role="toolbar" data-i18n-aria-label="board.selectedActions" aria-label="Selected item actions" hidden>
+        <button data-a="move" data-i18n-title="board.dragMove" title="Drag the item to its new location (or use the arrow keys)." data-i18n="board.move">✥ Move</button>
+        <button data-a="edit" data-i18n="board.editText">✎ Edit text</button>
+        <button data-a="rotl" data-i18n-title="board.rotateLeft" title="Rotate left" data-i18n-aria-label="board.rotateLeft" aria-label="Rotate left">↺</button>
+        <button data-a="rotr" data-i18n-title="board.rotateRight" title="Rotate right" data-i18n-aria-label="board.rotateRight" aria-label="Rotate right">↻</button>
+        <button data-a="cone" data-i18n-title="board.vision" title="Vision" data-i18n="board.vision">👁 Vision</button>
+        <button data-a="dup" data-i18n-title="board.duplicate" title="Duplicate" data-i18n="board.duplicate">⧉ Duplicate</button>
+        <button data-a="del" data-i18n-title="board.delete" title="Delete" class="danger" data-i18n="board.delete">🗑 Delete</button>
+      </div>
+      <input class="b-editor" id="bEditor" maxlength="60" data-i18n-aria-label="board.editor" aria-label="Edit text" hidden>
+      <div class="b-hint" id="bHint" role="status" hidden></div>
+    </div>
+    <div class="b-frame-name" id="bFrameName" aria-live="polite"></div>
+    <div class="b-frames">
+      <span class="side-label" style="margin:0" data-i18n="board.phases">Phases</span>
+      <div id="bFrames" class="b-frame-list" role="tablist" data-i18n-aria-label="board.phaseTabs" aria-label="Strategy phases"></div>
+      <button class="icon-btn" id="bAddFrame" data-i18n-title="board.addPhaseTitle" title="Duplicate the current phase to move pieces from it" data-i18n="board.addPhase">+ Phase</button>
+      <button class="icon-btn" id="bDelFrame" data-i18n="board.removePhase">Remove phase</button>
+      <div class="spacer"></div>
+      <button class="btn-primary" id="bPlay" data-i18n="board.animate">▶ Animate phases</button>
+    </div>
+    <p class="muted b-help" data-i18n="board.phaseHelp">Each phase is a moment in the play. “+ Phase” copies the current one: move the agents and press “Animate phases” to see the transition; agents walk through the map corridors.</p>
+  </main>
+
+  <aside class="b-coach" data-i18n-aria-label="board.coach" aria-label="AI Coach">
+    <div class="side-label" style="margin-top:0" data-i18n="board.coach">AI Coach · Gemini</div>
+    <div class="muted b-help" id="bCoachScope" style="margin:0 0 8px"></div>
+    <button class="btn-primary" id="bAsk" data-i18n="board.askCoach" hidden>Analyze this round with Gemini</button>
+    <div class="coach-out" id="bCoach"></div>
+  </aside>
+</div>
+<script src="/web/i18n.js"></script>
+<script src="/web/windows.js"></script>
+<script src="/web/model.js"></script>
+<script src="/web/mapgeo.js"></script>
+<script src="/web/abilities.js"></script>
+<script src="/web/board.js"></script>
+</body>
+</html>
