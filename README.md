@@ -1,109 +1,142 @@
+<div align="center">
+
 # nasxDF · Utility Lab
 
-VALORANT **crucial-ability analyzer** for the Sky's The Limit 2026 (Cloud9 x JetBrains) hackathon: round-by-round
-impact of every ability (defense: stopped enemies / denied plant; attack: opened angles / led to plant), support
-utility, credit cost vs impact, an animated round replay, a tactics board with exportable plans, and a **Gemini** coach.
+**Find out which abilities actually won the round.**
 
-## Run it (judges)
+A VALORANT analysis tool that scores every ability cast, round by round, replays the round,
+lets you rework it on a tactics board, and asks a Gemini coach what to change.
 
-The GRID data is licensed and is **not** in this repository. Clone it next to this project first:
+Built for **Sky's The Limit 2026 · Cloud9 x JetBrains Hackathon** on GRID esports data.
 
-```
-git clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git
-git clone <this repo> nasxDF
-cd nasxDF
-```
+![Python](https://img.shields.io/badge/Python-3.14+-3776AB?logo=python&logoColor=white)
+![Dependencies](https://img.shields.io/badge/dependencies-none-2ea44f)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
+![Gemini](https://img.shields.io/badge/AI%20coach-Gemini-8E75B2?logo=googlegemini&logoColor=white)
+![Languages](https://img.shields.io/badge/UI-English%20%7C%20Espa%C3%B1ol-orange)
 
-**Option A, Docker** (nothing else to install):
-
-```
-cp .env.example .env        # optional: put your GEMINI_API_KEY in .env for the AI coach
-docker compose up --build   # first start builds data/ from the feeds (a few minutes), then serves
-```
-
-**Option B, Python 3.14+** (no dependencies):
-
-```
-python build_data.py        # derived data -> data/ (git-ignored)
-python server.py            # set GEMINI_API_KEY in the environment to enable the coach
-```
-
-Open http://localhost:8787. Everything works without a Gemini key except the AI coach panels.
-The UI is available in Spanish and English. The server only listens on localhost, because the license forbids
-serving the data publicly.
+</div>
 
 ---
 
+## ✨ What it does
 
-Análisis ronda por ronda de **habilidades cruciales** en VALORANT (datos GRID del hackathon STL 2026),
-con coach de IA en **Gemini**.
+| | Feature | What you get |
+|---|---|---|
+| 🎯 | **Crucial abilities** | Every cast gets an impact score. On **defense**, an ability is crucial when it stopped enemies or denied the plant. On **attack**, it is crucial when it opened angles and got the team in with few losses. |
+| 🤝 | **Support utility** | Smaller plays that still helped: slowed enemies without trades, protected teammates, gave info, or kept a player alive. |
+| 💰 | **Cost vs impact** | Credits spent on utility, impact per 100 credits, spend per round, and utility left unused at death. |
+| 🗺️ | **Tactical heat map** | Impact-weighted positions, aim directions, kills, deaths and plants, per match or per round. |
+| ▶️ | **Round replay** | All 10 players animated on the minimap, with vision cones, trails, ability casts, kill lines, killfeed and spike timer. |
+| 🧩 | **Tactics board** | Drag agents and real ability shapes (smokes, walls, mollies, flashes…) onto the map. Build multi-phase plans, animate them, and export them as JSON or PNG to share with your team. |
+| 🤖 | **Gemini coach** | A summary of what decided the rounds, a focus heat map for each player, concrete decision fixes and a training plan. It also shows up inside the tactics board. |
 
-## Uso
+**How you move through it:** series → match (map) → round. One click sends any round, or any moment of it, to the
+tactics board, broken into phases (start, each fight, plant).
 
-```powershell
-# 1) Generar datos (por defecto: todas las series de Cloud9 con suplemento de habilidades)
-python build_data.py                    # o: python build_data.py 2843069  /  --team "Sentinels"
-# 2) Arrancar (la API key solo vive en el servidor)
-$env:GEMINI_API_KEY = "tu-key"          # opcional: $env:GEMINI_MODEL = "gemini-2.5-flash"
-python server.py                        # -> http://localhost:8787
+## 🚀 Quick start
+
+> [!IMPORTANT]
+> The GRID data is licensed and **not included** in this repo. Clone the official starter repo **next to** this project:
+>
+> ```
+> git clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git
+> git clone https://github.com/cesarMath27/nasxDF.git
+> cd nasxDF
+> ```
+
+### Option A · Docker (nothing else to install)
+
+```bash
+cp .env.example .env          # optional: add GEMINI_API_KEY for the AI coach
+docker compose up --build     # the first start builds data/ from the feeds (a few minutes)
 ```
 
-Requiere Python 3.14+ (zstd en la librería estándar). Sin dependencias. Los datos se leen de
-`STL_DATA_DIR` (por defecto `../stl-hackathon-2026-grid-starter`) y lo derivado va a `data/` (ignorado por git).
+### Option B · Python 3.14+ (no dependencies)
 
-## Qué hace "crucial" o "de apoyo" a una habilidad
+```bash
+python build_data.py          # builds the derived data into data/ (git-ignored)
+python server.py              # set GEMINI_API_KEY in your environment to enable the coach
+```
 
-Cada habilidad tiene un **tipo** (humo, muro, cegar/aturdir, info, daño, movilidad, curación) y una **zona de efecto**:
-una franja a lo largo de la línea de apuntado (muros, Paranoia, flashes, humos de Omen) o un radio. Se mide lo que pasó
-dentro de esa zona durante su ventana (6–18 s según el tipo; los setups previos a la ronda se miden hasta 20 s extra).
+Then open **http://localhost:8787**.
 
-| Señal | Puntos |
+Everything works without a Gemini key except the AI coach panels.
+
+<details>
+<summary><b>More build options</b></summary>
+
+```bash
+python build_data.py 2843069            # a single series
+python build_data.py --team "Sentinels" # every series of one team
+```
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `STL_DATA_DIR` | `../stl-hackathon-2026-grid-starter` | Where the GRID data lives |
+| `GEMINI_API_KEY` | none | Turns on the AI coach. It stays on the server and never reaches the browser. |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model to use |
+| `PORT` | `8787` | Server port |
+
+</details>
+
+## 🧮 How an ability is scored
+
+Each ability has a **type**: smoke, wall, flash/stun, info, damage, mobility or heal. It also has an **effect zone**:
+- a strip along the aim line, for walls, Paranoia, flashes and Omen smokes;
+- or a radius, for everything else.
+
+We measure what happened inside that zone during the ability's window, which is 6–18 s depending on the type. Pre-round setups get up to 20 s extra.
+
+| Signal | Points |
 |---|---|
-| Kill / daño directo de la habilidad | +30 / +0.25 por punto |
-| Kill del equipo en su zona (enemigo detenido / ángulo abierto) | +14 |
-| Enemigos en su zona frenados sin bajas propias (humo, muro, cegar, daño) | +5 c/u (máx 3) |
-| Compañeros que recibieron daño en su zona y sobrevivieron | +4 c/u (máx 3) |
-| Info: enemigos detectados / la info terminó en kill | +3 c/u / +4 |
-| Usada para sobrevivir tras perder a un compañero cerca | +10 |
-| DEF: setup cuya zona aguantó / plant negado / plant retrasado | +10 / +6 / +4 |
-| ATK: cubrió la entrada al sitio del plant / llevó al plant / entrada limpia | +8 / +6 / +6 |
-| Baja propia en su zona | −9 |
-| Ronda ganada | ×1.2 |
+| Kill / direct damage from the ability | +30 / +0.25 per HP |
+| Team kill inside its zone (enemy stopped / angle opened) | +14 |
+| Enemies in its zone slowed down with no losses (smoke, wall, flash, damage) | +5 each (max 3) |
+| Teammates damaged in its zone who survived | +4 each (max 3) |
+| Info: enemies detected / info that led to a kill | +3 each / +4 |
+| Used to survive right after losing a nearby teammate | +10 |
+| **DEF:** setup zone held / plant denied / plant delayed | +10 / +6 / +4 |
+| **ATK:** covered the entry to the plant site / led to the plant / clean entry | +8 / +6 / +6 |
+| Own death inside its zone | −9 |
+| Round won | ×1.2 |
 
-Niveles: **crucial** ≥ 30 · **apoyo** ≥ 10 · neutral · **costó bajas** < 0. Ajustable en `build_data.py`
-(`ABILITIES`, `WINDOW`, `CRUCIAL_SCORE`, `SUPPORT_SCORE`). El costo sale del cambio de `loadoutValue` al lanzarla.
+**Tiers:** 🟢 **crucial** ≥ 30 · 🔵 **support** ≥ 10 · ⚪ neutral · 🔴 **cost lives** < 0
 
-## Pantallas
+The cost of each cast comes from the drop in the player's `loadoutValue`.
 
-Serie → partida (mapa) → ronda: KPIs, mapa de calor táctico (posiciones ponderadas por impacto, flechas de
-apuntado, kills, bajas, spike), lista de cruciales con el "por qué", matriz habilidad × ronda, costo vs impacto
-(impacto por 100 créditos), gasto por ronda, motor de decisiones (reglas) y coach Gemini con mapa de calor de
-enfoque por jugador, mejoras de decisión y plan de entrenamiento.
+You can tune all of this in `build_data.py` (`ABILITIES`, `WINDOW`, `CRUCIAL_SCORE`, `SUPPORT_SCORE`).
 
-## Tests
+## 🏗️ Architecture
 
 ```
+GRID feeds (.jsonl.zst) ──► build_data.py ──► data/*.json ──► server.py ──► browser (vanilla JS + canvas)
+   + ability supplements      scoring, tracks,                 static files      app · replay · tactics board
+                              walkable grid                    + /api/coach ───► Gemini
+```
+
+- **No dependencies.** It uses only the Python 3.14 standard library (including `compression.zstd`) and plain JavaScript.
+- **Movement between events is estimated.** Players are routed with A\* over a walkable grid built from every position ever seen on that map.
+- **The key stays private.** The Gemini key never leaves the server, and the browser only sends an aggregated summary.
+
+## 🧪 Tests
+
+```bash
 python tests/test_build.py && node tests/test_model.js && node tests/test_mapgeo.js && node tests/test_i18n.js
 ```
 
-## Límites conocidos
+## ⚠️ Known limits
 
-- El feed no da dónde *cae* una habilidad: se estima con la línea de apuntado o un radio amplio (Brimstone/Astra eligen el punto en el mapa).
-- Solo se conocen posiciones cuando hay un evento (disparo, daño, habilidad, kill): un enemigo frenado que no hizo nada no se ve.
-- No hay datos de cegados/ralentizados: "detener enemigos" se infiere por kills y daño cercanos.
-- Licencia: no subir `data/` ni los feeds. Con Gemini usa un plan que no entrene con tus entradas (requisito de la licencia).
+- **Landing spots.** The feed does not say where an ability *lands*. We estimate it from the aim line or a wide radius. Brimstone and Astra pick the spot on the map, so theirs are the least precise.
+- **Positions.** We only know a player's position when they do something (shoot, take damage, cast, kill), roughly every 2–20 s. Movement in between is **estimated**, and walls are approximated from where players have been seen, not from the real map geometry.
+- **Blind and slow effects.** The data has no blind or slow events, so "stopped enemies" is inferred from nearby kills and damage.
 
-## Repetición de ronda y pizarra táctica
+## 📄 Data & license
 
-- **Repetición** (tarjeta bajo "Ronda por ronda"): anima a los 10 jugadores con su retrato, conos de visión,
-  rastro, habilidades (onda + icono + dirección de lanzamiento, color por nivel), trazos de kill, killfeed,
-  reloj de ronda/spike y marcas en la barra de tiempo. Clic en un jugador para seguir solo su visión.
-  Enlace directo a un momento: `/#s=2843069&g=0&r=1&t=36`.
-- **Pizarra táctica** (`/web/board.html`, botón arriba a la derecha): agentes, habilidades (clic = área,
-  arrastrar = muro), flechas, lápiz, texto, conos de visión, fases animadas, guardado en el navegador y PNG.
-  "Abrir este momento en la pizarra" copia las posiciones de la repetición.
+- The code in this repository is ours.
+- The GRID data belongs to GRID eSports GmbH, Riot Games and Cloud9. It is used under the hackathon license, only during the hackathon period.
+- Neither the data nor anything derived from it is committed here.
+- The server listens on **localhost only**, because the license forbids serving the data publicly.
+- When using Gemini with the data, pick a plan that does not train on your inputs.
 
-Límite de los datos: el feed solo da la posición de un jugador cuando hace algo (cada 2-20 s). Entre esos
-puntos el movimiento es **estimado**: se enruta (A*) por las celdas donde alguna vez se vio a un jugador en
-cualquier serie (`maps[].walk` en `index.json`), y la visión se corta donde nunca hubo nadie (paredes
-aproximadas, no la geometría real del mapa).
+VALORANT is a trademark of Riot Games, Inc. This project is not endorsed by Riot Games.
