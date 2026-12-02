@@ -1,4 +1,4 @@
-"""nasxDF Utility Lab: static server + Gemini coach proxy (stdlib only).
+"""stratVal Utility Lab: static server + Gemini coach proxy (stdlib only).
 
   set GEMINI_API_KEY=...        (PowerShell: $env:GEMINI_API_KEY="...")
   python server.py              -> http://localhost:8787
@@ -129,6 +129,6 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     # Bind to localhost only: the data is licensed and must not be served publicly.
-    print(f"nasxDF Utility Lab -> http://localhost:{PORT}  (Gemini: {'on' if os.environ.get('GEMINI_API_KEY') else 'off'}, {MODEL})")
+    print(f"stratVal Utility Lab -> http://localhost:{PORT}  (Gemini: {'on' if os.environ.get('GEMINI_API_KEY') else 'off'}, {MODEL})")
     # HOST=0.0.0.0 only inside Docker, whose port is published on 127.0.0.1 only (docker-compose.yml).
     ThreadingHTTPServer((os.environ.get("HOST", "127.0.0.1"), PORT), Handler).serve_forever()

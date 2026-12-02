@@ -1,6 +1,6 @@
 <div align="center">
 
-# nasxDF · Utility Lab
+# stratVal · Utility Lab
 
 **Find out which abilities actually won the round.**
 
@@ -41,8 +41,8 @@ tactics board, broken into phases (start, each fight, plant).
 >
 > ```
 > git clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git
-> git clone https://github.com/cesarMath27/nasxDF.git
-> cd nasxDF
+> git clone https://github.com/cesarMath27/stratVal.git
+> cd stratVal
 > ```
 
 ### Option A · Docker (nothing else to install)

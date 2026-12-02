@@ -405,7 +405,7 @@ def fetch_assets():
     path = OUT / "assets.json"
     if path.exists():
         return
-    get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "nasxDF"}), timeout=30))["data"]
+    get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "stratVal"}), timeout=30))["data"]
     try:
         maps, agents = get("https://valorant-api.com/v1/maps"), get("https://valorant-api.com/v1/agents?isPlayableCharacter=true")
     except OSError as e:

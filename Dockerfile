@@ -1,4 +1,4 @@
-# nasxDF Utility Lab. The licensed GRID data is NOT in this image: mount your clone of the starter repo at /stl-data.
+# stratVal Utility Lab. The licensed GRID data is NOT in this image: mount your clone of the starter repo at /stl-data.
 FROM python:3.14-slim
 WORKDIR /app
 COPY build_data.py server.py ./

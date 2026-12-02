@@ -1,5 +1,5 @@
 services:
-  nasxdf:
+  stratval:
     build: .
     ports:
       - "127.0.0.1:8787:8787"   # localhost only: the data is licensed and must not be served publicly
