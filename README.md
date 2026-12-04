@@ -61,6 +61,27 @@ python server.py              # set GEMINI_API_KEY in your environment to enable
 
 Then open **http://localhost:8787**.
 
+### Option C · Desktop app (Windows / macOS / Linux)
+
+The same app in its own native window, with an app icon and intro. It starts `server.py` for you on a free port, so it can run alongside the web version.
+
+```bash
+cd desktop
+npm install
+npm start                     # first run builds data/ automatically, with a progress window
+```
+
+Needs Node.js 18+ and Python 3.14+ on `PATH` (or set `PYTHON` to the interpreter). It reads `GEMINI_API_KEY` and `STL_DATA_DIR` from `.env` or the environment.
+
+### 👩‍⚖️ For judges: a 2-minute tour
+
+1. Start it with any option above. Each new session opens with a short **intro**: click, press any key or use *Skip intro* to close it. Add `#intro` to the URL (web) to replay it.
+2. Pick a series on the left, then a map. The KPI row shows crucial/support casts, credits and impact.
+3. Click a round number and press **▶ Play** to watch the replay. Yellow ticks are crucial abilities.
+4. Press **Full round → board** to open the round on the tactics board as animated phases.
+5. With `GEMINI_API_KEY` set, press **Analyze with Gemini** for the coach report.
+6. **ES / EN** switches language, **Theme** switches light/dark.
+
 Everything works without a Gemini key except the AI coach panels.
 
 <details>

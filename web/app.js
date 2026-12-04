@@ -27,7 +27,7 @@ const hideTip = () => tip.classList.remove("show");
 /* ---------------- boot ---------------- */
 async function boot() {
   window.name = "nasx-main"; // the board's "← Análisis" link comes back to this same tab
-  initTheme();
+  initIntro(); initTheme();
   addEventListener("languagechange", () => {
     if (S.index) renderSeriesList();
     if (S.series) renderAll(true);
@@ -64,6 +64,19 @@ function bindSeg(id, fn) {
     $(id).querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
     fn(b.dataset.v);
   });
+}
+
+/* Intro: once per session; click, any key or "Skip" closes it. Add #intro to the URL to replay it. */
+function initIntro() {
+  const el = $("intro");
+  let seen = false;
+  try { seen = sessionStorage.getItem("sv-intro") === "1" && location.hash !== "#intro"; sessionStorage.setItem("sv-intro", "1"); } catch {}
+  if (seen) return;
+  el.hidden = false;
+  const close = () => { el.classList.add("out"); removeEventListener("keydown", close); setTimeout(() => el.remove(), 700); };
+  el.addEventListener("click", close);
+  addEventListener("keydown", close);
+  setTimeout(close, matchMedia("(prefers-reduced-motion: reduce)").matches ? 1200 : 3000);
 }
 
 function initTheme() {

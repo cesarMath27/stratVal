@@ -1,0 +1,14 @@
+{
+  "name": "stratval-desktop",
+  "productName": "stratVal Utility Lab",
+  "version": "1.0.0",
+  "description": "stratVal Utility Lab desktop app (wraps server.py in a native window)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "33.2.1"
+  }
+}

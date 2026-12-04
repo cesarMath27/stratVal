@@ -9,3 +9,5 @@ stl-hackathon-2026-grid-starter/
 __pycache__/
 .env
 .idea/
+node_modules/
+dist/

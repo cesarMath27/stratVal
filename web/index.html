@@ -4,12 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>stratVal Utility Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64' aria-hidden='true'%3E%3Cdefs%3E%3ClinearGradient id='svg-f' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f9bff'/%3E%3Cstop offset='1' stop-color='%231fb987'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23svg-f)'/%3E%3Cpath d='M18 20 32 46 46 20' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='18' r='4' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/web/styles.css">
 </head>
 <body>
+<div class="intro" id="intro" hidden>
+  <div class="intro-glow"></div>
+  <div class="intro-core">
+    <div class="intro-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="svg-i" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f9bff"/><stop offset="1" stop-color="#1fb987"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#svg-i)"/><path d="M18 20 32 46 46 20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18" r="4" fill="#fff"/></svg></div>
+    <div class="intro-word">strat<b>Val</b></div>
+    <div class="intro-tag" data-i18n="intro.tag">Find out which abilities actually won the round.</div>
+    <div class="intro-chips">
+      <span data-i18n="intro.c1">Impact score per cast</span><span data-i18n="intro.c2">Round replay</span><span data-i18n="intro.c3">Tactics board</span><span data-i18n="intro.c4">Gemini coach</span>
+    </div>
+    <div class="intro-bar"><i></i></div>
+  </div>
+  <button class="intro-skip" id="introSkip" type="button" data-i18n="intro.skip">Skip intro</button>
+  <div class="intro-foot" data-i18n="intro.foot">Sky's The Limit 2026 · Cloud9 x JetBrains · GRID esports data</div>
+</div>
 <div class="app">
   <header class="topbar">
-    <div class="brand"><div class="brand-mark">SV</div>stratVal <small data-i18n="index.tagline">Utility Lab · crucial abilities</small></div>
+    <div class="brand"><div class="brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="svg-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f9bff"/><stop offset="1" stop-color="#1fb987"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#svg-b)"/><path d="M18 20 32 46 46 20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18" r="4" fill="#fff"/></svg></div>stratVal <small data-i18n="index.tagline">Utility Lab · crucial abilities</small></div>
     <div class="spacer"></div>
     <span class="pill" id="geminiPill" data-i18n-title="index.geminiTitle" title="AI coach status"><span class="dot"></span>Gemini <span class="model"></span></span>
     <a class="icon-btn" href="/web/board.html" target="nasx-board" data-i18n="index.board">Tactics board</a>
@@ -23,7 +38,15 @@
   </aside>
 
   <main class="main" id="main">
-    <div class="empty" id="emptyState"><div><h2 data-i18n="index.emptyTitle">Select a match</h2><p data-i18n="index.emptyBody">Choose a series on the left to see which abilities were crucial in each round.</p></div></div>
+    <div class="empty" id="emptyState"><div>
+      <div class="empty-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="svg-e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f9bff"/><stop offset="1" stop-color="#1fb987"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#svg-e)"/><path d="M18 20 32 46 46 20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18" r="4" fill="#fff"/></svg></div>
+      <h2 data-i18n="index.emptyTitle">Select a match</h2><p data-i18n="index.emptyBody">Choose a series on the left to see which abilities were crucial in each round.</p>
+      <ol class="steps">
+        <li><b>1</b><span data-i18n="index.step1">Pick a series and a map</span></li>
+        <li><b>2</b><span data-i18n="index.step2">Replay any round and see the crucial utility</span></li>
+        <li><b>3</b><span data-i18n="index.step3">Send it to the tactics board or ask the Gemini coach</span></li>
+      </ol>
+    </div></div>
     <div id="view" hidden>
       <div class="match-head">
         <div><h1 id="matchTitle"></h1><div class="sub" id="matchSub"></div></div>

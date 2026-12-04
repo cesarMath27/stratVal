@@ -2,6 +2,7 @@
   const messages = {
     en: {
       "language.title": "Switch language to Spanish", "language.aria": "Switch language to Spanish",
+      "intro.tag": "Find out which abilities actually won the round.", "intro.c1": "Impact score per cast", "intro.c2": "Round replay", "intro.c3": "Tactics board", "intro.c4": "Gemini coach", "intro.skip": "Skip intro", "intro.foot": "Sky's The Limit 2026 · Cloud9 x JetBrains · GRID esports data", "index.step1": "Pick a series and a map", "index.step2": "Replay any round and see the crucial utility", "index.step3": "Send it to the tactics board or ask the Gemini coach",
       "index.tagline": "Utility Lab · crucial abilities", "index.geminiTitle": "AI coach status", "index.board": "Tactics board", "index.theme": "Theme",
       "index.matches": "Matches", "index.searchPlaceholder": "Search opponent, event, or map…", "index.searchLabel": "Search matches",
       "index.emptyTitle": "Select a match", "index.emptyBody": "Choose a series on the left to see which abilities were crucial in each round.",
@@ -96,6 +97,7 @@
     },
     es: {
       "language.title": "Cambiar idioma a inglés", "language.aria": "Cambiar idioma a inglés",
+      "intro.tag": "Descubre qué habilidades ganaron realmente la ronda.", "intro.c1": "Impacto por habilidad", "intro.c2": "Repetición de rondas", "intro.c3": "Pizarra táctica", "intro.c4": "Coach Gemini", "intro.skip": "Saltar intro", "intro.foot": "Sky's The Limit 2026 · Cloud9 x JetBrains · datos de GRID esports", "index.step1": "Elige una serie y un mapa", "index.step2": "Repite cualquier ronda y mira la utilidad crucial", "index.step3": "Llévala a la pizarra táctica o pregunta al coach Gemini",
       "index.tagline": "Utility Lab · habilidades cruciales", "index.geminiTitle": "Estado del coach de IA", "index.board": "Pizarra táctica", "index.theme": "Tema",
       "index.matches": "Partidos", "index.searchPlaceholder": "Buscar rival, evento o mapa…", "index.searchLabel": "Buscar partido",
       "index.emptyTitle": "Selecciona un partido", "index.emptyBody": "Elige una serie a la izquierda para ver ronda por ronda qué habilidades fueron cruciales.",
