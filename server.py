@@ -5,12 +5,14 @@
 
 The API key stays on the server; the browser only talks to /api/coach.
 """
-import json, os, pathlib, urllib.request, urllib.error
+import base64, hmac, json, os, pathlib, urllib.request, urllib.error
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 HERE = pathlib.Path(__file__).parent
 PORT = int(os.environ.get("PORT", "8787"))
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+# Set when sharing through a tunnel: the data may only be shown to judges, never publicly (license 3a/4b).
+DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "")
 MAX_BODY = 400_000  # bytes; the client sends an aggregated summary, never raw feeds
 
 COACH_PROMPT = """Eres un analista/coach profesional de VALORANT. Recibes un resumen JSON del uso de habilidades
@@ -92,7 +94,26 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=str(HERE), **kw)
 
+    def authorized(self):
+        """HTTP Basic auth (any username) when DEMO_PASSWORD is set; sends the 401 itself."""
+        if not DEMO_PASSWORD:
+            return True
+        try:
+            scheme, _, token = (self.headers.get("Authorization") or "").partition(" ")
+            password = base64.b64decode(token).decode().partition(":")[2] if scheme.lower() == "basic" else ""
+        except ValueError:
+            password = ""
+        if hmac.compare_digest(password.encode(), DEMO_PASSWORD.encode()):
+            return True
+        self.send_response(401)
+        self.send_header("WWW-Authenticate", 'Basic realm="stratVal (judges only)", charset="UTF-8"')
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return False
+
     def do_GET(self):
+        if not self.authorized():
+            return
         if self.path in ("/", ""):
             self.path = "/web/index.html"
         elif self.path == "/api/status":
@@ -102,6 +123,8 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
+        if not self.authorized():
+            return
         if self.path != "/api/coach":
             return self.send_error(404)
         n = int(self.headers.get("Content-Length") or 0)
@@ -129,6 +152,6 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     # Bind to localhost only: the data is licensed and must not be served publicly.
-    print(f"stratVal Utility Lab -> http://localhost:{PORT}  (Gemini: {'on' if os.environ.get('GEMINI_API_KEY') else 'off'}, {MODEL})")
+    print(f"stratVal Utility Lab -> http://localhost:{PORT}  (Gemini: {'on' if os.environ.get('GEMINI_API_KEY') else 'off'}, {MODEL}, password: {'on' if DEMO_PASSWORD else 'off'})")
     # HOST=0.0.0.0 only inside Docker, whose port is published on 127.0.0.1 only (docker-compose.yml).
     ThreadingHTTPServer((os.environ.get("HOST", "127.0.0.1"), PORT), Handler).serve_forever()

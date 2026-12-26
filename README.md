@@ -73,6 +73,28 @@ npm start                     # first run builds data/ automatically, with a pro
 
 Needs Node.js 18+ and Python 3.14+ on `PATH` (or set `PYTHON` to the interpreter). It reads `GEMINI_API_KEY` and `STL_DATA_DIR` from `.env` or the environment.
 
+### 🌐 Live demo for judges (nothing to install)
+
+During judging we run a **private, password-protected link** to the app. The link and the password are in our
+**hackathon submission**, not here: the GRID license lets us show the project to judges but not publish the data
+on a public website. Open the link, enter the password (any username), and you get the full app, Gemini coach included.
+
+<details>
+<summary><b>How we host it (for the team)</b></summary>
+
+The data never leaves our machine. `server.py` runs locally behind HTTP Basic auth and a temporary Cloudflare Tunnel
+forwards the judges' requests to it:
+
+```powershell
+winget install Cloudflare.cloudflared        # once
+.\share-demo.ps1 -Password "a-long-password"   # prints the https://….trycloudflare.com link; Ctrl+C stops it
+```
+
+The link changes every time the tunnel starts, so update the submission if you restart it. `DEMO_PASSWORD` can also be
+set by hand for `python server.py`. Without it the server stays open, but only on localhost.
+
+</details>
+
 ### 👩‍⚖️ For judges: a 2-minute tour
 
 1. Start it with any option above. Each new session opens with a short **intro**: click, press any key or use *Skip intro* to close it. Add `#intro` to the URL (web) to replay it.
@@ -98,6 +120,7 @@ python build_data.py --team "Sentinels" # every series of one team
 | `GEMINI_API_KEY` | none | Turns on the AI coach. It stays on the server and never reaches the browser. |
 | `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model to use |
 | `PORT` | `8787` | Server port |
+| `DEMO_PASSWORD` | none | Asks for this password (HTTP Basic auth) on every request. Set it whenever the app is reachable through a tunnel. |
 
 </details>
 
