@@ -111,6 +111,21 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         return False
 
+    def servable(self):
+        """True only for files really inside web/ or data/ (blocks ../ and %2e%2e escapes, e.g. to .env)."""
+        try:
+            target = pathlib.Path(self.translate_path(self.path)).resolve()
+            return target.is_file() and any(target.is_relative_to((HERE / d).resolve()) for d in ("web", "data"))
+        except (OSError, ValueError):
+            return False
+
+    def do_HEAD(self):
+        if not self.authorized():
+            return
+        if not self.servable():
+            return self.send_error(404)
+        super().do_HEAD()
+
     def do_GET(self):
         if not self.authorized():
             return
@@ -118,7 +133,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.path = "/web/index.html"
         elif self.path == "/api/status":
             return self.send_json(200, {"gemini": bool(os.environ.get("GEMINI_API_KEY")), "model": MODEL})
-        elif not (self.path.startswith("/web/") or self.path.startswith("/data/")):
+        if not self.servable():
             return self.send_error(404)
         super().do_GET()
 
