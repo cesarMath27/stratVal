@@ -13,6 +13,7 @@ Built for **Sky's The Limit 2026 · Cloud9 x JetBrains Hackathon** on GRID espor
 ![Dependencies](https://img.shields.io/badge/dependencies-none-2ea44f)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![Gemini](https://img.shields.io/badge/AI%20coach-Gemini-8E75B2?logo=googlegemini&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-blue)
 ![Languages](https://img.shields.io/badge/UI-English%20%7C%20Espa%C3%B1ol-orange)
 
 </div>
@@ -166,7 +167,7 @@ GRID feeds (.jsonl.zst) ──► build_data.py ──► data/*.json ──► 
 ## 🧪 Tests
 
 ```bash
-python tests/test_build.py && node tests/test_model.js && node tests/test_mapgeo.js && node tests/test_i18n.js
+python tests/test_build.py && node tests/test_model.js && node tests/test_mapgeo.js && node tests/test_i18n.js && python tests/test_server.py
 ```
 
 ## ⚠️ Known limits
@@ -177,7 +178,8 @@ python tests/test_build.py && node tests/test_model.js && node tests/test_mapgeo
 
 ## 📄 Data & license
 
-- The code in this repository is ours.
+- The code in this repository is open source under the [MIT License](LICENSE).
+- The MIT License covers **our code only**. It does not cover the GRID data, or the VALORANT names, maps, portraits and icons, which belong to their owners.
 - The GRID data belongs to GRID eSports GmbH, Riot Games and Cloud9. It is used under the hackathon license, only during the hackathon period.
 - Neither the data nor anything derived from it is committed here.
 - The server listens on **localhost only**, because the license forbids serving the data publicly.
